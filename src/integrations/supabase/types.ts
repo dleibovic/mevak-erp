@@ -665,6 +665,8 @@ export type Database = {
           food_category_id: string | null
           id: string
           invoice_letter: string | null
+          last_fee_review_at: string | null
+          last_ipc_month_applied: string | null
           legal_name: string | null
           monthly_fee: number
           notes: string | null
@@ -709,6 +711,8 @@ export type Database = {
           food_category_id?: string | null
           id?: string
           invoice_letter?: string | null
+          last_fee_review_at?: string | null
+          last_ipc_month_applied?: string | null
           legal_name?: string | null
           monthly_fee?: number
           notes?: string | null
@@ -755,6 +759,8 @@ export type Database = {
           food_category_id?: string | null
           id?: string
           invoice_letter?: string | null
+          last_fee_review_at?: string | null
+          last_ipc_month_applied?: string | null
           legal_name?: string | null
           monthly_fee?: number
           notes?: string | null
@@ -1367,6 +1373,33 @@ export type Database = {
           id?: string
           name?: string
           stage_order?: number
+        }
+        Relationships: []
+      }
+      indec_ipc_monthly: {
+        Row: {
+          created_at: string
+          mom_pct: number
+          month: string
+          note: string | null
+          source: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          mom_pct: number
+          month: string
+          note?: string | null
+          source?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          mom_pct?: number
+          month?: string
+          note?: string | null
+          source?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -5031,6 +5064,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      apply_fee_adjustment: {
+        Args: { p_action?: string; p_alert_id: string; p_new_fee?: number }
+        Returns: Json
+      }
       apply_invoice_adjustment: {
         Args: {
           _effective_date?: string
@@ -5059,6 +5096,7 @@ export type Database = {
           previous_amount: number
         }[]
       }
+      generate_fee_adjustment_alerts: { Args: never; Returns: number }
       generate_monthly_invoices: { Args: { _period?: string }; Returns: number }
       generate_recurring_expenses: {
         Args: { _period?: string }
@@ -5445,6 +5483,7 @@ export type Database = {
           ticket_promedio: number
         }[]
       }
+      mevak_last_bimester_ipc: { Args: never; Returns: Json }
       mevak_list_alertas: {
         Args: {
           _client_id?: string
