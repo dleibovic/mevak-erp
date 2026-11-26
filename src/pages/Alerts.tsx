@@ -11,6 +11,7 @@ import { AlertTriangle, Clock, RefreshCw, AlertCircle, UserX } from "lucide-reac
 import { daysOverdue, fmtDate, formatMoney } from "@/lib/format";
 import { useAuth } from "@/hooks/useAuth";
 import { monthBounds } from "@/lib/billingPeriod";
+import { FeeAdjustmentAlerts } from "@/components/FeeAdjustmentAlerts";
 
 
 export default function Alerts() {
@@ -101,6 +102,7 @@ export default function Alerts() {
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4">
+        <FeeAdjustmentAlerts canAct={canSeeUnbilled} />
         <Card className="p-5 bg-gradient-card border-border/60">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle className="h-5 w-5 text-destructive" />

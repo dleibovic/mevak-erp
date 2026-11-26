@@ -30,7 +30,7 @@ import { formatMoney, fmtDate } from "@/lib/format";
 import { useCountryFilter } from "@/hooks/useCountryFilter";
 import { CountryFilterSelect } from "@/components/CountryFilterSelect";
 import { PAYMENT_CHANNEL_OPTIONS, PAYMENT_CHANNEL_LABEL, DISCOUNT_DURATION_OPTIONS, addDaysISO } from "@/lib/billing";
-import { PriceHistoryTimeline } from "@/components/PriceHistoryTimeline";
+import { ClientFeeHistory } from "@/components/ClientFeeHistory";
 import { Checkbox } from "@/components/ui/checkbox";
 import { exportClientsExcel } from "@/lib/clientsExport";
 
@@ -395,7 +395,7 @@ export default function Clients() {
 
 function ClientDialog({ open, onOpenChange, client, profiles = [] }: { open: boolean; onOpenChange: (v: boolean) => void; client: Client | null; profiles?: any[] }) {
   const qc = useQueryClient();
-  const { isAdmin, user } = useAuth();
+  const { isAdmin, canEditAdminFinance, user } = useAuth();
   const { data: countries = [] } = useCountries();
   const { data: platforms = [] } = usePlatforms();
   const { data: paymentMethods = [] } = usePaymentMethods();
@@ -732,7 +732,7 @@ function ClientDialog({ open, onOpenChange, client, profiles = [] }: { open: boo
         discount_active:
           (form.discount_type === "percentage" && !!form.discount_percentage && Number(form.discount_percentage) > 0) ||
           (form.discount_type === "amount" && form.discount_amount != null && form.discount_amount !== "" && Number(form.discount_amount) > 0),
-        ...(isAdmin ? { activated_at: form.activated_at || null } : {}),
+        ...(canEditAdminFinance ? { activated_at: form.activated_at || null, churned_at: form.churned_at || null } : {}),
       };
 
       let clientId = client?.id;
@@ -1005,19 +1005,28 @@ function ClientDialog({ open, onOpenChange, client, profiles = [] }: { open: boo
                 </Select>
               </div>
               <div>
-                <Label>Fecha de alta (activated_at)</Label>
+                <Label>Fecha de alta</Label>
                 <Input
                   type="date"
                   value={form.activated_at ?? ""}
                   max={new Date().toISOString().slice(0, 10)}
-                  disabled={!isAdmin}
+                  disabled={!canEditAdminFinance}
                   onChange={(e) => setForm({ ...form, activated_at: e.target.value || null })}
                 />
                 <p className="text-xs text-muted-foreground mt-1">
-                  {isAdmin ? "Solo Dirección. Usada para MRR histórico. No puede ser futura ni posterior a pausa/baja." : "Solo editable por Dirección."}
+                  {canEditAdminFinance ? "Opcional. Usada para MRR histórico." : "Solo editable por Dirección y Administración."}
                   {form.paused_at && <> · Pausado: {form.paused_at}</>}
-                  {form.churned_at && <> · Baja: {form.churned_at}</>}
                 </p>
+              </div>
+              <div>
+                <Label>Fecha de baja</Label>
+                <Input
+                  type="date"
+                  value={form.churned_at ?? ""}
+                  disabled={!canEditAdminFinance}
+                  onChange={(e) => setForm({ ...form, churned_at: e.target.value || null })}
+                />
+                <p className="text-xs text-muted-foreground mt-1">Opcional.</p>
               </div>
               <div>
                 <Label>Frecuencia de cobro</Label>
@@ -1636,8 +1645,8 @@ function ClientDialog({ open, onOpenChange, client, profiles = [] }: { open: boo
           {/* Historial de precios */}
           {client && (
             <section className="space-y-3">
-              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Historial de precios</h3>
-              <PriceHistoryTimeline clientId={client.id} />
+              <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">Historial de fee</h3>
+              <ClientFeeHistory clientId={client.id} />
             </section>
           )}
 

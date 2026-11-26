@@ -14,6 +14,7 @@ import { PAYMENT_CHANNEL_LABEL } from "@/lib/billing";
 import { evalInvoice, stateTone, totalsByCurrency, fmtPeriod, todayISO, weeklyRangeLabels, type StmtInvoice, type StmtState } from "@/lib/accountStatement";
 import { generateStatementPdf } from "@/lib/accountStatementPdf";
 import { cn } from "@/lib/utils";
+import { ClientFeeHistory } from "@/components/ClientFeeHistory";
 
 const STATUS_LABEL: Record<string, string> = { onboarding: "Onboarding", active: "Activo", paused: "Pausado", churned: "Baja" };
 const FREQ_LABEL: Record<string, string> = { weekly: "Semanal", biweekly: "Quincenal", monthly: "Mensual" };
@@ -216,6 +217,10 @@ export function ClientAccountStatement({ client, open, onOpenChange, billingUser
               </div>
             </div>
           )}
+        </Card>
+        <Card className="p-4">
+          <div className="text-sm font-semibold mb-2">Historial de fee</div>
+          {client?.id && <ClientFeeHistory clientId={client.id} />}
         </Card>
       </DialogContent>
     </Dialog>
