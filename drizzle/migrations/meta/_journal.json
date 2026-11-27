@@ -29,6 +29,13 @@
       "when": 1792783533062,
       "tag": "0003_resend_webhook_events_verified_with",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795790815475,
+      "tag": "0004_restrict_settings_reads_to_staff",
+      "breakpoints": true
     }
   ]
 }
