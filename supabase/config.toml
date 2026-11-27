@@ -25,4 +25,4 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.pull-ipc-indec]
-verify_jwt = false
+verify_jwt = true

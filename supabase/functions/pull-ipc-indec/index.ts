@@ -1,5 +1,6 @@
 // Pulls INDEC monthly CPI (IPC Nivel General Nacional) from datos.gob.ar and
-// upserts month-over-month % into indec_ipc_monthly. Cron-only (shared secret).
+// upserts month-over-month % into indec_ipc_monthly.
+// Auth: gateway-level JWT verification (verify_jwt = true), called with the anon key.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeaders } from "npm:@supabase/supabase-js@2/cors";
 
@@ -14,10 +15,6 @@ const json = (body: unknown, status = 200) =>
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
-
-  const expected = Deno.env.get("CRON_SHARED_SECRET");
-  const provided = req.headers.get("x-cron-secret") ?? req.headers.get("x-shared-secret") ?? "";
-  if (!expected || provided !== expected) return json({ error: "unauthorized" }, 401);
 
   let points: Array<[string, number]>;
   try {
